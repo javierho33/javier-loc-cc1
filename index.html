@@ -427,7 +427,7 @@ function hasFinePointer(){ try{ return window.matchMedia('(pointer: fine)').matc
 
 function collide(pos, radius){
   // world bounds
-  pos.x=Math.max(-122,Math.min(122,pos.x)); pos.z=Math.max(-122,Math.min(122,pos.z));
+  pos.x=Math.max(-122,Math.min(122,pos.x)); pos.z=Math.max(-122,Math.min(122,pos.z));<style>#g{position:fixed;top:8px;left:8px;z-index:99999;font-size:22px;color:#eafff0;background:#14301c;padding:8px 13px;border-radius:10px;cursor:pointer;border:0}#m{position:fixed;top:56px;left:8px;margin:0;border:0;background:#14301c;border-radius:10px;padding:6px;min-width:150px;z-index:99999}#m a{display:block;color:#eafff0;font-weight:700;font-size:16px;padding:10px 12px;text-decoration:none;border-radius:6px}#m a[aria-current=page]{background:#fff;color:#14532d}</style><button id="g" popovertarget="m">☰</button><div id="m" popover><a href="/" aria-current="page">絕地戰場</a><a href="/nai-wa-shi-jie.html">奶蛙世界</a><a href="/claw-machine.html">夾公仔</a></div>
   for(const o of obstacles){
     if(o.h<1.0) continue;
     const dx=pos.x-o.x, dz=pos.z-o.z;
@@ -853,6 +853,6 @@ animate();
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 updateHUD(); drawMinimap();
 </script>
-<style>#game-switcher{position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;gap:8px;justify-content:center;padding:8px;background:rgba(20,48,28,.88)}#game-switcher a{color:#eafff0;font-weight:700;font-size:15px;padding:6px 14px;text-decoration:none}#game-switcher a[aria-current="page"]{background:#fff;color:#14532d;border-radius:999px}</style><nav id="game-switcher"><a href="/" aria-current="page">絕地戰場</a><a href="/nai-wa-shi-jie.html">奶蛙世界</style></body>
+<style>#g{position:fixed;top:8px;left:8px;z-index:99999;font-size:22px;color:#eafff0;background:#14301c;padding:8px 13px;border-radius:10px;cursor:pointer;border:0}#m{position:fixed;top:56px;left:8px;margin:0;border:0;background:#14301c;border-radius:10px;padding:6px;min-width:150px;z-index:99999}#m a{display:block;color:#eafff0;font-weight:700;font-size:16px;padding:10px 12px;text-decoration:none;border-radius:6px}#m a[aria-current=page]{background:#fff;color:#14532d}</style><button id="g" popovertarget="m">☰</button><div id="m" popover><a href="/" aria-current="page">絕地戰場</a><a href="/nai-wa-shi-jie.html">奶蛙世界</a><a href="/claw-machine.html">夾公仔</a></div>
+</body>
 </html>
-<style>#game-switcher{display:none!important}#g{position:fixed;top:8px;left:8px;z-index:99;font-size:22px;color:#eafff0;background:#14301c;padding:8px 13px;border-radius:10px;cursor:pointer;border:0}#m{position:fixed;top:56px;left:8px;margin:0;border:0;background:#14301c;border-radius:10px;padding:6px;min-width:150px}#m a{display:block;color:#eafff0;font-weight:700;font-size:16px;padding:10px 12px;text-decoration:none;border-radius:6px}#m a[aria-current=page]{background:#fff;color:#14532d}</style><button id=g popovertarget=m>☰</button><div id=m popover><a href=/ aria-current=page>絕地戰場</a><a href=/nai-wa-shi-jie.html>奶蛙世界</a><a href=/claw-machine.html>夾公仔</a></div>
