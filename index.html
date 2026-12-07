@@ -853,5 +853,5 @@ animate();
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 updateHUD(); drawMinimap();
 </script>
-</body>
+<style>#game-switcher{position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;gap:8px;justify-content:center;padding:8px;background:rgba(20,48,28,.88)}#game-switcher a{color:#eafff0;font-weight:700;font-size:15px;padding:6px 14px;text-decoration:none}#game-switcher a[aria-current="page"]{background:#fff;color:#14532d;border-radius:999px}</style><nav id="game-switcher"><a href="/" aria-current="page">絕地戰場</a><a href="/nai-wa-shi-jie.html">奶蛙世界</style></body>
 </html>
