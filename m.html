@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>透明抓娃娃机 · Lucky Claw</title>
+  <style>
+    :root {
+      --bg-dark: #16182b;
+      --bg-glow: #2a2448;
+      --cabinet-pink: #ff6b8b;
+      --cabinet-pink-dark: #d94668;
+      --cabinet-cream: #fff7f2;
+      --cabinet-trim: #ffd166;
+      --panel-bg: #262942;
+      --led-bg: #111320;
+      --led-text: #5ef2b6;
+      --btn-blue: #4cc9f0;
+      --btn-blue-dark: #2a9cc2;
+      --btn-red: #ff5964;
+      --btn-red-dark: #c9333e;
+      --btn-mint: #52d6a0;
+      --btn-mint-dark: #2fa675;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 107, 139, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(76, 201, 240, 0.2), transparent 45%),
+        linear-gradient(160deg, var(--bg-dark), var(--bg-glow));
+      color: #fff;
+    }
+
+    /* 街机整体机身 */
+    .arcade-cabinet {
+      width: 100%;
+      max-width: 700px;
+      background: linear-gradient(180deg, var(--cabinet-pink) 0%, #f2577a 55%, var(--cabinet-pink-dark) 100%);
+      border-radius: 26px 26px 22px 22px;
+      padding: 14px 16px 18px;
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.55),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45),
+        inset 0 -6px 12px rgba(120, 18, 46, 0.45);
+      border: 3px solid #ff9eb5;
+      position: relative;
+    }
+
+    /* 顶部灯箱招牌 */
+    .marquee {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #2d234a 0%, #1d1734 100%);
+      border-radius: 16px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      border: 3px solid var(--cabinet-trim);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.35),
+        inset 0 0 18px rgba(255, 209, 102, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .marquee-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bulb-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffe169;
+      box-shadow: 0 0 10px #ffe169, 0 0 18px #ff9e00;
+      animation: blink 1.4s infinite alternate;
+      flex-shrink: 0;
+    }
+
+    .bulb-dot.alt {
+      background: #72efdd;
+      box-shadow: 0 0 10px #72efdd, 0 0 18px #4cc9f0;
+      animation-delay: 0.7s;
+    }
+
+    @keyframes blink {
+      0% { opacity: 0.5; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .marquee h1 {
+      margin: 0;
+      font-size: clamp(17px, 3vw, 22px);
+      letter-spacing: 2px;
+      color: #fff8e7;
+      text-shadow: 0 0 10px rgba(255, 130, 175, 0.8), 0 2px 0 #7b2cbf;
+      white-space: nowrap;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--led-bg);
+      border: 2px solid #484d73;
+      border-radius: 10px;
+      padding: 5px 12px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .score-label {
+      font-size: 12px;
+      color: #b7bede;
+      letter-spacing: 1px;
+    }
+
+    .score-num {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--led-text);
+      text-shadow: 0 0 10px rgba(94, 242, 182, 0.65);
+      min-width: 30px;
+      text-align: right;
+    }
+
+    .sound-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid #595e87;
+      background: #272b47;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .sound-btn:hover {
+      background: #363b61;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* 透明玻璃视窗外框 */
+    .window-frame {
+      background: linear-gradient(180deg, #fff5f8 0%, #f3dde5 100%);
+      padding: 10px;
+      border-radius: 18px;
+      box-shadow:
+        inset 0 3px 8px rgba(120, 35, 65, 0.25),
+        0 6px 14px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+
+    .glass-stage {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid rgba(130, 185, 225, 0.65);
+      background: #eaf6ff;
+      box-shadow:
+        inset 0 0 24px rgba(135, 206, 250, 0.28),
+        0 0 0 1px rgba(255, 255, 255, 0.6);
+      line-height: 0;
+    }
+
+    canvas#clawCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+    }
+
+    /* 玻璃高光反光层（不拦截交互） */
+    .glass-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          118deg,
+          rgba(255, 255, 255, 0.24) 0%,
+          rgba(255, 255, 255, 0.06) 24%,
+          transparent 26%,
+          transparent 54%,
+          rgba(255, 255, 255, 0.12) 56%,
+          rgba(255, 255, 255, 0.02) 64%,
+          transparent 66%
+        ),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 14%, transparent 90%, rgba(160, 215, 255, 0.14) 100%);
+      box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.4);
+    }
+
+    /* 状态与战利品栏 */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 14px;
+      background: rgba(25, 22, 46, 0.85);
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      min-height: 38px;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: #f6f7ff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.3;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #5ef2b6;
+      box-shadow: 0 0 8px #5ef2b6;
+      flex-shrink: 0;
+    }
+
+    .caught-tray {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #ffd166;
+      max-width: 45%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .caught-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 11px;
+      color: #fff;
+    }
+
+    /* 下方控制操作台 */
+    .control-deck {
+      margin-top: 12px;
+      background: linear-gradient(180deg, #323659 0%, var(--panel-bg) 100%);
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.12),
+        0 6px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.35fr 1fr;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 10px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
+      touch-action: manipulation;
+    }
+
+    .ctrl-btn .key-hint {
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.85;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-move {
+      background: linear-gradient(180deg, var(--btn-blue) 0%, #34b3df 100%);
+      box-shadow: 0 5px 0 var(--btn-blue-dark), 0 8px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn-grab {
+      background: linear-gradient(180deg, #ff707a 0%, var(--btn-red) 100%);
+      box-shadow: 0 5px 0 var(--btn-red-dark), 0 8px 16px rgba(255, 89, 100, 0.35);
+      font-size: 16px;
+    }
+
+    .btn-refill {
+      background: linear-gradient(180deg, #62e0ac 0%, var(--btn-mint) 100%);
+      box-shadow: 0 5px 0 var(--btn-mint-dark), 0 8px 14px rgba(0, 0, 0, 0.28);
+      color: #0f3628;
+    }
+
+    .ctrl-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .ctrl-btn:active,
+    .ctrl-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 3px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    .keyboard-tip {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: #b5bcdf;
+      letter-spacing: 0.4px;
+    }
+
+    .keyboard-tip kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 0 2px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #fff;
+    }
+
+    @media (max-width: 560px) {
+      .arcade-cabinet {
+        padding: 10px 10px 14px;
+        border-radius: 20px;
+      }
+      .marquee {
+        padding: 8px 10px;
+      }
+      .controls-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .status-strip {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .caught-tray {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="arcade-cabinet" aria-label="透明抓娃娃机">
+    <!-- 顶部街机灯箱 -->
+    <header class="marquee">
+      <div class="marquee-title">
+        <span class="bulb-dot"></span>
+        <span class="bulb-dot alt"></span>
+        <h1>透明抓娃娃机</h1>
+      </div>
+      <div class="hud-right">
+        <div class="score-box" title="已抓中玩偶数量">
+          <span class="score-label">已抓中</span>
+          <span class="score-num" id="scoreNum">00</span>
+        </div>
+        <button class="sound-btn" id="soundBtn" type="button" title="开关音效" aria-label="开关音效">🔊</button>
+      </div>
+    </header>
+
+    <!-- 透明玻璃橱窗 -->
+    <section class="window-frame">
+      <div class="glass-stage">
+        <canvas id="clawCanvas" width="640" height="450"></canvas>
+        <div class="glass-glare"></div>
+      </div>
+    </section>
+
+    <!-- 实时提示与最近抓中记录 -->
+    <div class="status-strip">
+      <div class="status-text">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusMsg">按住左/右移动天车对准玩偶，按空格或点击「下爪抓取」</span>
+      </div>
+      <div class="caught-tray" id="caughtTray">尚未抓中玩偶</div>
+    </div>
+
+    <!-- 底部街机控制面板 -->
+    <section class="control-deck" aria-label="机台控制按钮">
+      <div class="controls-row">
+        <button class="ctrl-btn btn-move" id="btnLeft" type="button">
+          <span>◀ 左移</span>
+          <span class="key-hint">方向键 ←</span>
+        </button>
+        <button class="ctrl-btn btn-move" id="btnRight" type="button">
+          <span>右移 ▶</span>
+          <span class="key-hint">方向键 →</span>
+        </button>
+        <button class="ctrl-btn btn-grab" id="btnGrab" type="button">
+          <span>⬇ 下爪抓取</span>
+          <span class="key-hint">空格键 Space</span>
+        </button>
+        <button class="ctrl-btn btn-refill" id="btnRefill" type="button">
+          <span>🔄 重新装满</span>
+          <span class="key-hint">补充玩偶</span>
+        </button>
+      </div>
+      <div class="keyboard-tip">
+        键盘操作：<kbd>←</kbd> <kbd>→</kbd> 平稳移动天车 · <kbd>Space</kbd> 下爪抓取 · 也可直接长按机台按钮
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * 1. 基础配置与物理/几何常量（所有坐标严格对齐，确保不穿模、不卡死）
+       * ===================================================================== */
+      const W = 640;
+      const H = 450;
+
+      // 机箱内壁与轨道尺寸
+      const WALL_LEFT = 16;
+      const WALL_RIGHT = 624;
+      const RAIL_Y = 34;
+      const TROLLEY_BOTTOM_Y = 56;
+      const FLOOR_Y = 428;
+
+      // 左下角出货口与透明亚克力隔板
+      const DIVIDER_X = 148;
+      const DIVIDER_W = 10;
+      const DIVIDER_RIGHT = DIVIDER_X + DIVIDER_W; // 158
+      const DIVIDER_TOP_Y = 278;
+      const CHUTE_CENTER_X = Math.round((WALL_LEFT + DIVIDER_X) / 2); // 82
+      const CHUTE_SENSOR_Y = 398;
+
+      // 玩偶堆放区边界
+      const PIT_LEFT = DIVIDER_RIGHT + 4; // 162
+      const PIT_RIGHT = WALL_RIGHT - 4;   // 620
+
+      // 抓手与天车运行范围（保证张开爪臂不会穿入左侧隔板或右侧玻璃）
+      const CLAW_HALF_SPAN_OPEN = 36;
+      const AIM_MIN_X = DIVIDER_RIGHT + CLAW_HALF_SPAN_OPEN + 2; // 196
+      const AIM_MAX_X = WALL_RIGHT - CLAW_HALF_SPAN_OPEN - 2;    // 586
+      const HOME_X = AIM_MIN_X + 26;                             // 222
+
+      // 绳索与三爪高度参数
+      const MIN_ROPE_LEN = 22;                 // 收起时抓手顶部 y = 78
+      const CLAW_GRAB_OFFSET_Y = 34;           // 抓手中心相对 hub 的垂直偏移
+      const CLAW_TIP_OFFSET_Y = 50;            // 爪尖最低点相对 hub 的垂直偏移
+      const MAX_ROPE_LEN = FLOOR_Y - TROLLEY_BOTTOM_Y - CLAW_TIP_OFFSET_Y - 2; // 320
+
+      // 物理与速度参数
+      const MOVE_SPEED = 215;       // 玩家控制左右移动速度 px/s
+      const RETURN_SPEED = 235;     // 自动运送/空爪返回速度 px/s
+      const DESCEND_SPEED = 205;    // 垂直下放速度 px/s
+      const ASCEND_SPEED = 185;     // 垂直上升速度 px/s
+      const GRAVITY = 960;          // 玩偶重力加速度 px/s^2
+
+      /* =====================================================================
+       * 2. DOM 元素与 Canvas 高清初始化
+       * ===================================================================== */
+      const canvas = document.getElementById('clawCanvas');
+      const ctx = canvas.getContext('2d');
+      const scoreEl = document.getElementById('scoreNum');
+      const statusMsgEl = document.getElementById('statusMsg');
+      const statusDotEl = document.getElementById('statusDot');
+      const caughtTrayEl = document.getElementById('caughtTray');
+      const btnLeft = document.getElementById('btnLeft');
+      const btnRight = document.getElementById('btnRight');
+      const btnGrab = document.getElementById('btnGrab');
+      const btnRefill = document.getElementById('btnRefill');
+      const soundBtn = document.getElementById('soundBtn');
+
+      function setupHiDPI() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      setupHiDPI();
+      window.addEventListener('resize', setupHiDPI);
+
+      /* =====================================================================
+       * 3. 轻量原生 Web Audio 合成音效（零外部资源）
+       * ===================================================================== */
+      const SoundFX = {
+        enabled: true,
+        ctx: null,
+        ensure() {
+          if (!this.enabled) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+            return this.ctx;
+          } catch {
+            return null;
+          }
+        },
+        tone(freq, duration, type = 'sine', volume = 0.08, slideTo = null, delay = 0) {
+          const ac = this.ensure();
+          if (!ac) return;
+          try {
+            const now = ac.currentTime + delay;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo !== null) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+            }
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch {
+            // 忽略音频上下文异常
+          }
+        },
+        grabStart() {
+          this.tone(420, 0.12, 'triangle', 0.07, 290);
+        },
+        clamp(success) {
+          if (success) {
+            this.tone(520, 0.09, 'triangle', 0.09, 680);
+            this.tone(720, 0.12, 'sine', 0.08, 860, 0.07);
+          } else {
+            this.tone(260, 0.11, 'sine', 0.07, 170);
+          }
+        },
+        dropRelease() {
+          this.tone(460, 0.1, 'sine', 0.06, 320);
+        },
+        scoreWin() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, i) => {
+            this.tone(f, 0.18, 'triangle', 0.09, null, i * 0.075);
+          });
+        },
+        miss() {
+          this.tone(310, 0.13, 'sine', 0.06, 220);
+          this.tone(220, 0.18, 'sine', 0.05, 170, 0.12);
+        },
+        refill() {
+          [392, 494, 587, 740].forEach((f, i) => {
+            this.tone(f, 0.1, 'sine', 0.06, null, i * 0.05);
+          });
+        }
+      };
+
+      soundBtn.addEventListener('click', () => {
+        SoundFX.enabled = !SoundFX.enabled;
+        soundBtn.textContent = SoundFX.enabled ? '🔊' : '🔇';
+      });
+
+      /* =====================================================================
+       * 4. 8 种不同造型和颜色的卡通玩偶定义与绘制
+       * ===================================================================== */
+      const DOLL_CATALOG = [
+        { type: 'bear',    name: '焦糖小熊', color: '#c98850', accent: '#f6dfbf' },
+        { type: 'bunny',   name: '草莓兔兔', color: '#ff9ebb', accent: '#ffe5ee' },
+        { type: 'cat',     name: '橘子喵喵', color: '#ffb35c', accent: '#fff0d6' },
+        { type: 'frog',    name: '薄荷青蛙', color: '#78d688', accent: '#e3fad8' },
+        { type: 'chick',   name: '布丁小鸡', color: '#ffe066', accent: '#ff924c' },
+        { type: 'panda',   name: '团子熊猫', color: '#f9f7f3', accent: '#333645' },
+        { type: 'octopus', name: '香芋章鱼', color: '#b799ff', accent: '#e5dbff' },
+        { type: 'penguin', name: '海盐企鹅', color: '#69c2f5', accent: '#ffffff' }
+      ];
+
+      function drawPlushie(ctx, doll) {
+        const { x, y, r, angle, type, color, accent } = doll;
+        const b = r * 0.88; // 主体绘制半径，确保耳朵/鳍都在碰撞圈附近不穿模
+        const strokeCol = '#473335';
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // 柔和底影高光辅助函数
+        const drawEyesAndBlush = (eyeY = -2, eyeGap = 8.5, cheekY = 4) => {
+          // 腮红
+          ctx.fillStyle = 'rgba(255, 118, 148, 0.52)';
+          ctx.beginPath();
+          ctx.ellipse(-eyeGap - 4, cheekY, 4.3, 2.7, 0, 0, Math.PI * 2);
+          ctx.ellipse(eyeGap + 4, cheekY, 4.3, 2.7, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 亮晶晶大眼睛
+          ctx.fillStyle = '#2f2228';
+          ctx.beginPath();
+          ctx.arc(-eyeGap, eyeY, 3.1, 0, Math.PI * 2);
+          ctx.arc(eyeGap, eyeY, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-eyeGap - 1, eyeY - 1.1, 1.15, 0, Math.PI * 2);
+          ctx.arc(eyeGap - 1, eyeY - 1.1, 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        };
+
+        const drawBodySphere = (fillColor, rx = b, ry = b * 0.96) => {
+          const grad = ctx.createRadialGradient(-rx * 0.32, -ry * 0.35, 3, 0, 0, rx * 1.15);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.22, fillColor);
+          grad.addColorStop(1, fillColor);
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 1, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 顶部柔和光泽
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+          ctx.beginPath();
+          ctx.ellipse(-rx * 0.28, -ry * 0.42, rx * 0.32, ry * 0.16, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+        };
+
+        if (type === 'bear') {
+          // 圆圆熊耳朵
+          [-15, 15].forEach((ex) => {
+            ctx.fillStyle = color;
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(ex, -17, 8.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.arc(ex, -17, 4.3, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          drawBodySphere(color, b, b * 0.94);
+
+          // 奶油色口鼻区
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.ellipse(0, 5.5, 10, 7.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawEyesAndBlush(-3, 9, 3.5);
+
+          // 小鼻子与微笑
+          ctx.fillStyle = '#4f2f24';
+          ctx.beginPath();
+          ctx.ellipse(0, 2.5, 3.6, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#4f2f24';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, 5);
+          ctx.lineTo(0, 7.5);
+          ctx.moveTo(-4, 8);
+          ctx.quadraticCurveTo(0, 11, 4, 8);
+          ctx.stroke();
+
+        } else if (type === 'bunny') {
+          // 长长粉兔耳（略向两侧外倾，造型可爱且不超出边界过多）
+          [-9.5, 9.5].forEach((ex, idx) => {
+            ctx.save();
+            ctx.translate(ex, -17);
+            ctx.rotate(idx === 0 ? -0.22 : 0.22);
+            ctx.fillStyle = color;
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, -5, 6.2, 13.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.ellipse(0, -4.5, 3, 8.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          drawBodySphere(color, b * 0.96, b * 0.92);
+
+          // 白色小肚皮
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.ellipse(0, 12, 11, 7.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawEyesAndBlush(-2, 8.5, 3.5);
+
+          // 倒三角粉鼻与兔嘴
+          ctx.fillStyle = '#ff5482';
+          ctx.beginPath();
+          ctx.moveTo(-3, 1.5);
+          ctx.lineTo(3, 1.5);
+          ctx.lineTo(0, 4.8);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(-3.8, 7);
+          ctx.quadraticCurveTo(-1.8, 9.5, 0, 6.5);
+          ctx.quadraticCurveTo(1.8, 9.5, 3.8, 7);
+          ctx.stroke();
+
+        } else if (type === 'cat') {
+          // 尖尖猫耳朵
+          [-1, 1].forEach((s) => {
+            ctx.fillStyle = color;
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(s * 6, -18);
+            ctx.lineTo(s * 20, -25);
+            ctx.lineTo(s * 19, -7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffd1dc';
+            ctx.beginPath();
+            ctx.moveTo(s * 9.5, -17);
+            ctx.lineTo(s * 17.2, -21);
+            ctx.lineTo(s * 16.5, -11);
+            ctx.closePath();
+            ctx.fill();
+          });
+
+          drawBodySphere(color, b, b * 0.92);
+
+          // 橘猫额头虎斑纹
+          ctx.strokeStyle = '#d97324';
+          ctx.lineWidth = 2.4;
+          [-5, 0, 5].forEach((tx, idx) => {
+            ctx.beginPath();
+            ctx.moveTo(tx, -21);
+            ctx.lineTo(tx, idx === 1 ? -13 : -15);
+            ctx.stroke();
+          });
+
+          // 浅色下巴
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.ellipse(0, 9.5, 11.5, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawEyesAndBlush(-2, 9, 4);
+
+          // 猫胡须
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 1.4;
+          [-1, 1].forEach((s) => {
+            ctx.beginPath();
+            ctx.moveTo(s * 14, 1);
+            ctx.lineTo(s * 21, -0.5);
+            ctx.moveTo(s * 14, 5);
+            ctx.lineTo(s * 21, 6);
+            ctx.stroke();
+          });
+
+          // ω 嘴
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-4.5, 4.5);
+          ctx.quadraticCurveTo(-2.2, 8.2, 0, 4.8);
+          ctx.quadraticCurveTo(2.2, 8.2, 4.5, 4.5);
+          ctx.stroke();
+
+        } else if (type === 'frog') {
+          // 青蛙头顶凸起大眼包
+          [-11.5, 11.5].forEach((ex) => {
+            ctx.fillStyle = color;
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(ex, -16.5, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          drawBodySphere(color, b * 1.02, b * 0.88);
+
+          // 嫩绿圆肚皮
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.ellipse(0, 10, 14, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 眼白与瞳孔
+          [-11.5, 11.5].forEach((ex) => {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex, -16.5, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#25232b';
+            ctx.beginPath();
+            ctx.arc(ex, -16.2, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex - 1, -17.3, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // 腮红与大笑嘴巴
+          ctx.fillStyle = 'rgba(255, 112, 140, 0.55)';
+          ctx.beginPath();
+          ctx.ellipse(-13.5, -1, 4.5, 2.8, 0, 0, Math.PI * 2);
+          ctx.ellipse(13.5, -1, 4.5, 2.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, -3.5, 9, 0.22 * Math.PI, 0.78 * Math.PI);
+          ctx.stroke();
+
+        } else if (type === 'chick') {
+          // 头顶呆毛
+          ctx.fillStyle = color;
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.ellipse(-2.5, -24.5, 3.8, 6.2, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(3, -24, 3.4, 5.2, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 左右小翅膀
+          [-1, 1].forEach((s) => {
+            ctx.fillStyle = '#ffd13b';
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(s * 23.5, 4, 5.5, 9, s * -0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          drawBodySphere(color, b * 0.95, b * 0.96);
+          drawEyesAndBlush(-3.5, 8.5, 2.5);
+
+          // 橘色菱形小嘴
+          ctx.fillStyle = accent;
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -1.5);
+          ctx.lineTo(5.2, 2.5);
+          ctx.lineTo(0, 6.5);
+          ctx.lineTo(-5.2, 2.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+        } else if (type === 'panda') {
+          // 黑色圆耳
+          [-15, 15].forEach((ex) => {
+            ctx.fillStyle = accent;
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(ex, -17.5, 8.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          drawBodySphere(color, b, b * 0.94);
+
+          // 黑色熊猫眼圈
+          [-9.5, 9.5].forEach((ex, idx) => {
+            ctx.save();
+            ctx.translate(ex, -2);
+            ctx.rotate(idx === 0 ? -0.35 : 0.35);
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 6.2, 7.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ex + (idx === 0 ? 1.2 : -1.2), -3.2, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // 腮红与小鼻嘴
+          ctx.fillStyle = 'rgba(255, 128, 155, 0.55)';
+          ctx.beginPath();
+          ctx.ellipse(-14, 6.5, 3.8, 2.3, 0, 0, Math.PI * 2);
+          ctx.ellipse(14, 6.5, 3.8, 2.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.ellipse(0, 4, 3.4, 2.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(-3.8, 8.2);
+          ctx.quadraticCurveTo(0, 11.2, 3.8, 8.2);
+          ctx.stroke();
+
+          // 底部黑小爪
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.ellipse(-10.5, 18.5, 5.5, 4, 0.25, 0, Math.PI * 2);
+          ctx.ellipse(10.5, 18.5, 5.5, 4, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (type === 'octopus') {
+          // 底部 4 只圆润章鱼小触手
+          [-15, -5, 5, 15].forEach((tx, idx) => {
+            ctx.fillStyle = idx % 2 === 0 ? color : '#a682ff';
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(tx, 16.5, 6.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          drawBodySphere(color, b * 0.98, b * 0.86);
+
+          // 头部浅紫波点装饰
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(-11, -13, 3.4, 0, Math.PI * 2);
+          ctx.arc(10, -14, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawEyesAndBlush(-2.5, 8.5, 3.5);
+
+          // 嘟嘟小圆嘴
+          ctx.fillStyle = '#ff6d96';
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(0, 4.8, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+        } else if (type === 'penguin') {
+          // 两侧企鹅小鳍
+          [-1, 1].forEach((s) => {
+            ctx.fillStyle = '#4eaee8';
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(s * 23, 5, 5.5, 10.5, s * -0.32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          drawBodySphere(color, b * 0.94, b * 0.98);
+
+          // 白色心形脸肚皮区域
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(-6.8, -3, 10, 0, Math.PI * 2);
+          ctx.arc(6.8, -3, 10, 0, Math.PI * 2);
+          ctx.ellipse(0, 7.5, 16.2, 13.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawEyesAndBlush(-3.5, 8.5, 2.5);
+
+          // 明黄色企鹅扁嘴
+          ctx.fillStyle = '#ffbe3b';
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(0, 2.2, 5.8, 3.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 橘色小脚丫
+          ctx.fillStyle = '#ff9f43';
+          ctx.beginPath();
+          ctx.ellipse(-8.5, 21.5, 5.2, 3, 0, 0, Math.PI * 2);
+          ctx.ellipse(8.5, 21.5, 5.2, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+       * 5. 游戏核心状态机与数据结构
+       * ===================================================================== */
+      const state = {
+        score: 0,
+        caughtHistory: [],
+        dolls: [],
+        particles: [],
+        floatingTexts: [],
+        input: { left: false, right: false },
+        claw: {
+          x: HOME_X,
+          ropeLen: MIN_ROPE_LEN,
+          openFactor: 0.32,    // 0.08(紧闭) ~ 1.0(全张开)
+          phase: 'IDLE',       // IDLE | OPENING | DESCENDING | CLOSING | ASCENDING | MOVING_TO_CHUTE | RELEASING | RETURNING_HOME
+          phaseTimer: 0,
+          grabbedDoll: null,
+          swayAngle: 0,
+          swayVel: 0,
+          lastGrabbedSuccess: false
+        }
+      };
+
+      function setStatus(text, dotColor = '#5ef2b6') {
+        statusMsgEl.textContent = text;
+        statusDotEl.style.background = dotColor;
+        statusDotEl.style.boxShadow = `0 0 8px ${dotColor}`;
+      }
+
+      function updateScoreUI() {
+        scoreEl.textContent = String(state.score).padStart(2, '0');
+        if (state.caughtHistory.length === 0) {
+          caughtTrayEl.textContent = '尚未抓中玩偶';
+        } else {
+          const recent = state.caughtHistory.slice(-3).reverse();
+          caughtTrayEl.innerHTML = recent
+            .map((name) => `<span class="caught-pill">★ ${name}</span>`)
+            .join('');
+        }
+      }
+
+      /* =====================================================================
+       * 6. 玩偶生成与重新装满（保证包含全部 8 种卡通玩偶，且无重叠穿模）
+       * ===================================================================== */
+      let nextDollId = 1;
+
+      function spawnPlushies(announce = true) {
+        // 如果正在抓取流程中点击“重新装满”，安全重置抓手状态防止卡死
+        const c = state.claw;
+        c.grabbedDoll = null;
+        c.phase = 'IDLE';
+        c.phaseTimer = 0;
+        c.ropeLen = MIN_ROPE_LEN;
+        c.openFactor = 0.32;
+        c.x = HOME_X;
+        c.swayAngle = 0;
+        c.swayVel = 0;
+
+        state.dolls = [];
+
+        // 随机打乱 8 种基础玩偶，再额外补 2 个随机玩偶，共 10 个堆叠成两层
+        const pool = [...DOLL_CATALOG].sort(() => Math.random() - 0.5);
+        pool.push(DOLL_CATALOG[Math.floor(Math.random() * DOLL_CATALOG.length)]);
+        pool.push(DOLL_CATALOG[Math.floor(Math.random() * DOLL_CATALOG.length)]);
+
+        const pitWidth = PIT_RIGHT - PIT_LEFT;
+        const bottomCols = 6;
+        const topCols = 4;
+
+        pool.forEach((tpl, i) => {
+          const r = 29;
+          let x, y;
+          if (i < bottomCols) {
+            const step = (pitWidth - r * 2 - 12) / (bottomCols - 1);
+            x = PIT_LEFT + r + 6 + i * step + (Math.random() - 0.5) * 8;
+            y = FLOOR_Y - r - 25 - Math.random() * 45;
+          } else {
+            const j = i - bottomCols;
+            const step = (pitWidth - r * 2 - 70) / (topCols - 1);
+            x = PIT_LEFT + r + 35 + j * step + (Math.random() - 0.5) * 14;
+            y = FLOOR_Y - r * 3 - 45 - Math.random() * 55;
+          }
+
+          state.dolls.push({
+            id: nextDollId++,
+            type: tpl.type,
+            name: tpl.name,
+            color: tpl.color,
+            accent: tpl.accent,
+            x,
+            y,
+            r,
+            vx: (Math.random() - 0.5) * 35,
+            vy: 0,
+            angle: (Math.random() - 0.5) * 0.35,
+            angularVel: (Math.random() - 0.5) * 0.6,
+            mode: 'PIT', // PIT | GRABBED | FALLING_CHUTE
+            scored: false
+          });
+        });
+
+        if (announce) {
+          SoundFX.refill();
+          setStatus('已重新装满 10 只可爱玩偶，开始挑战吧！', '#5ef2b6');
+        }
+      }
+
+      /* =====================================================================
+       * 7. 粒子特效与浮动加分文字
+       * ===================================================================== */
+      function spawnConfetti(x, y) {
+        const colors = ['#ff6b8b', '#ffd166', '#5ef2b6', '#4cc9f0', '#c77dff', '#ffffff'];
+        for (let i = 0; i < 28; i++) {
+          const ang = -Math.PI * 0.9 + Math.random() * Math.PI * 0.8;
+          const spd = 90 + Math.random() * 190;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            size: 4 + Math.random() * 4,
+            color: colors[i % colors.length],
+            life: 0.9 + Math.random() * 0.55,
+            maxLife: 1.45,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 10
+          });
+        }
+      }
+
+      function spawnFloatingText(x, y, text, color = '#ffd166') {
+        state.floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          life: 1.35,
+          maxLife: 1.35
+        });
+      }
+
+      /* =====================================================================
+       * 8. 抓手辅助坐标与抓取判定
+       * ===================================================================== */
+      function getClawHubY() {
+        return TROLLEY_BOTTOM_Y + state.claw.ropeLen;
+      }
+
+      function getClawGrabY() {
+        return getClawHubY() + CLAW_GRAB_OFFSET_Y;
+      }
+
+      function getClawTipY() {
+        return getClawHubY() + CLAW_TIP_OFFSET_Y;
+      }
+
+      function triggerGrab() {
+        const c = state.claw;
+        if (c.phase !== 'IDLE') return;
+        c.phase = 'OPENING';
+        c.phaseTimer = 0;
+        c.grabbedDoll = null;
+        c.lastGrabbedSuccess = false;
+        SoundFX.grabStart();
+        setStatus('抓手张开，准备垂直下放...', '#ffd166');
+      }
+
+      function tryClampDoll() {
+        const c = state.claw;
+        const grabX = c.x;
+        const grabY = getClawGrabY();
+
+        let bestDoll = null;
+        let bestScore = Infinity;
+
+        for (const d of state.dolls) {
+          if (d.mode !== 'PIT') continue;
+          const dx = d.x - grabX;
+          const dy = d.y - grabY;
+
+          // 对准判定：水平偏差在玩偶半径 0.72 倍以内，垂直位于抓手怀抱范围内
+          if (Math.abs(dx) <= d.r * 0.72 && dy >= -d.r * 0.65 && dy <= d.r * 1.0) {
+            const dist = Math.hypot(dx * 1.25, dy);
+            if (dist < bestScore) {
+              bestScore = dist;
+              bestDoll = d;
+            }
+          } else if (Math.abs(dx) <= d.r * 1.22 && Math.abs(dy) <= d.r * 1.05) {
+            // 边缘擦碰：轻微拨动玩偶，不穿模且有真实物理反馈
+            d.vx += Math.sign(dx || 1) * 45;
+            d.angularVel += Math.sign(dx || 1) * 1.2;
+          }
+        }
+
+        if (bestDoll) {
+          bestDoll.mode = 'GRABBED';
+          bestDoll.vx = 0;
+          bestDoll.vy = 0;
+          c.grabbedDoll = bestDoll;
+          c.lastGrabbedSuccess = true;
+          SoundFX.clamp(true);
+          setStatus(`稳稳夹住了【${bestDoll.name}】！正在拉升...`, '#5ef2b6');
+        } else {
+          c.grabbedDoll = null;
+          c.lastGrabbedSuccess = false;
+          SoundFX.clamp(false);
+          setStatus('没有对准玩偶，空爪收回中...', '#ff9ebb');
+        }
+      }
+
+      /* =====================================================================
+       * 9. 主物理更新与状态机推进
+       * ===================================================================== */
+      function updateClaw(dt) {
+        const c = state.claw;
+        c.phaseTimer += dt;
+
+        // 轻微摆动阻尼（提升机械质感）
+        const swayRestore = -26 * c.swayAngle - 5.5 * c.swayVel;
+        c.swayVel += swayRestore * dt;
+        c.swayAngle += c.swayVel * dt;
+
+        switch (c.phase) {
+          case 'IDLE': {
+            const dir = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
+            if (dir !== 0) {
+              c.x += dir * MOVE_SPEED * dt;
+              c.x = Math.max(AIM_MIN_X, Math.min(AIM_MAX_X, c.x));
+              c.swayVel += -dir * 0.9 * dt;
+            }
+            c.openFactor += (0.32 - c.openFactor) * Math.min(1, dt * 10);
+            break;
+          }
+
+          case 'OPENING': {
+            c.openFactor = Math.min(1.0, c.openFactor + dt * 3.4);
+            if (c.openFactor >= 0.99 || c.phaseTimer > 0.32) {
+              c.openFactor = 1.0;
+              c.phase = 'DESCENDING';
+              c.phaseTimer = 0;
+              setStatus('抓手垂直下放中...', '#ffd166');
+            }
+            break;
+          }
+
+          case 'DESCENDING': {
+            c.ropeLen += DESCEND_SPEED * dt;
+            let hitTarget = false;
+
+            const hubY = getClawHubY();
+            const grabY = getClawGrabY();
+            const tipY = getClawTipY();
+
+            // 1) 触底检测（严格停在底板上方 2px，不穿底）
+            if (c.ropeLen >= MAX_ROPE_LEN) {
+              c.ropeLen = MAX_ROPE_LEN;
+              hitTarget = true;
+            }
+
+            // 2) 触碰玩偶检测（中心触及即停；侧边轻推防止爪臂穿模）
+            if (!hitTarget) {
+              for (const d of state.dolls) {
+                if (d.mode !== 'PIT') continue;
+                const dx = d.x - c.x;
+                const absDx = Math.abs(dx);
+
+                // 正下方玩偶：当抓手环抱中心到达玩偶中上部时停止下放
+                if (absDx <= d.r * 0.92 && grabY >= d.y - d.r * 0.12 && hubY < d.y + d.r * 0.5) {
+                  hitTarget = true;
+                  break;
+                }
+
+                // 两侧擦碰玩偶：张开的爪臂轻推玩偶让开，若被挤住则提前停爪不穿模
+                if (absDx > d.r * 0.92 && absDx < d.r + 30 && tipY > d.y - d.r * 0.85 && hubY < d.y) {
+                  const pushDir = dx >= 0 ? 1 : -1;
+                  d.vx += pushDir * 140 * dt;
+                  if (hubY + 24 >= d.y - d.r * 0.7 && absDx < d.r + 14) {
+                    hitTarget = true;
+                    break;
+                  }
+                }
+              }
+            }
+
+            if (hitTarget) {
+              c.phase = 'CLOSING';
+              c.phaseTimer = 0;
+              tryClampDoll();
+            }
+            break;
+          }
+
+          case 'CLOSING': {
+            const targetOpen = c.grabbedDoll ? 0.22 : 0.08;
+            c.openFactor += (targetOpen - c.openFactor) * Math.min(1, dt * 11);
+
+            if (c.grabbedDoll) {
+              const targetX = c.x;
+              const targetY = getClawGrabY() + 2;
+              c.grabbedDoll.x += (targetX - c.grabbedDoll.x) * Math.min(1, dt * 14);
+              c.grabbedDoll.y += (targetY - c.grabbedDoll.y) * Math.min(1, dt * 14);
+              c.grabbedDoll.angle *= Math.pow(0.08, dt);
+            }
+
+            if (c.phaseTimer >= 0.36) {
+              c.openFactor = targetOpen;
+              c.phase = 'ASCENDING';
+              c.phaseTimer = 0;
+            }
+            break;
+          }
+
+          case 'ASCENDING': {
+            c.ropeLen -= ASCEND_SPEED * dt;
+            if (c.ropeLen <= MIN_ROPE_LEN) {
+              c.ropeLen = MIN_ROPE_LEN;
+              if (c.grabbedDoll) {
+                c.phase = 'MOVING_TO_CHUTE';
+                c.phaseTimer = 0;
+                setStatus(`正在将【${c.grabbedDoll.name}】运往出货口上方...`, '#4cc9f0');
+              } else {
+                c.phase = 'RETURNING_HOME';
+                c.phaseTimer = 0;
+                SoundFX.miss();
+                const remaining = state.dolls.filter((d) => d.mode === 'PIT').length;
+                if (remaining === 0) {
+                  setStatus('机箱已经空啦！点击「重新装满」补充玩偶继续玩', '#ffd166');
+                } else {
+                  setStatus('差一点点！空爪返回中，调整位置再试一次', '#ff9ebb');
+                }
+              }
+            }
+            break;
+          }
+
+          case 'MOVING_TO_CHUTE': {
+            const dx = CHUTE_CENTER_X - c.x;
+            const step = RETURN_SPEED * dt;
+            if (Math.abs(dx) <= step) {
+              c.x = CHUTE_CENTER_X;
+              c.phase = 'RELEASING';
+              c.phaseTimer = 0;
+              SoundFX.dropRelease();
+              setStatus('到达出货口上方，松爪放货！', '#5ef2b6');
+            } else {
+              const dir = Math.sign(dx);
+              c.x += dir * step;
+              c.swayVel += -dir * 0.55 * dt;
+            }
+            break;
+          }
+
+          case 'RELEASING': {
+            c.openFactor = Math.min(1.0, c.openFactor + dt * 3.8);
+            if (c.grabbedDoll && c.openFactor >= 0.65) {
+              const d = c.grabbedDoll;
+              d.mode = 'FALLING_CHUTE';
+              d.vx = (Math.random() - 0.5) * 18;
+              d.vy = 25;
+              d.angularVel = (Math.random() - 0.5) * 2.2;
+              c.grabbedDoll = null;
+            }
+            if (c.phaseTimer >= 0.55 && !c.grabbedDoll) {
+              c.phase = 'RETURNING_HOME';
+              c.phaseTimer = 0;
+            }
+            break;
+          }
+
+          case 'RETURNING_HOME': {
+            // 空爪返回起始可操作区（或留在范围内就位），并恢复待机张角
+            c.openFactor += (0.32 - c.openFactor) * Math.min(1, dt * 8);
+            const targetX = c.x < AIM_MIN_X ? HOME_X : HOME_X;
+            const dx = targetX - c.x;
+            const step = RETURN_SPEED * dt;
+
+            if (Math.abs(dx) <= step) {
+              c.x = targetX;
+              c.phase = 'IDLE';
+              c.phaseTimer = 0;
+              const remaining = state.dolls.filter((d) => d.mode === 'PIT').length;
+              if (remaining === 0) {
+                setStatus('全部玩偶都抓光啦！点击「重新装满」开启新一轮', '#ffd166');
+              } else if (!c.lastGrabbedSuccess) {
+                setStatus('准备就绪！按左右键对准玩偶，空格下爪抓取', '#5ef2b6');
+              }
+            } else {
+              const dir = Math.sign(dx);
+              c.x += dir * step;
+            }
+            break;
+          }
+        }
+
+        // 若正夹着玩偶，同步玩偶位置到抓手中心
+        if (c.grabbedDoll && (c.phase === 'ASCENDING' || c.phase === 'MOVING_TO_CHUTE' || c.phase === 'RELEASING')) {
+          const swingX = Math.sin(c.swayAngle) * 14;
+          c.grabbedDoll.x = c.x + swingX;
+          c.grabbedDoll.y = getClawGrabY() + 2;
+          c.grabbedDoll.angle = c.swayAngle * 0.85;
+        }
+      }
+
+      function updateDolls(dt) {
+        const pitDolls = [];
+
+        for (let i = state.dolls.length - 1; i >= 0; i--) {
+          const d = state.dolls[i];
+
+          if (d.mode === 'GRABBED') {
+            continue;
+          }
+
+          if (d.mode === 'FALLING_CHUTE') {
+            d.vy += GRAVITY * dt;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.angle += d.angularVel * dt;
+
+            // 限制在出货口竖井内壁中下落，绝不穿模隔板
+            const minChuteX = WALL_LEFT + d.r + 4;
+            const maxChuteX = DIVIDER_X - d.r - 4;
+            if (d.x < minChuteX) {
+              d.x = minChuteX;
+              d.vx = Math.abs(d.vx) * 0.35;
+            } else if (d.x > maxChuteX) {
+              d.x = maxChuteX;
+              d.vx = -Math.abs(d.vx) * 0.35;
+            }
+
+            // 通过红外计分感应线 -> 计分 +1
+            if (!d.scored && d.y >= CHUTE_SENSOR_Y) {
+              d.scored = true;
+              state.score += 1;
+              state.caughtHistory.push(d.name);
+              updateScoreUI();
+              SoundFX.scoreWin();
+              spawnConfetti(CHUTE_CENTER_X, CHUTE_SENSOR_Y - 18);
+              spawnFloatingText(CHUTE_CENTER_X, CHUTE_SENSOR_Y - 38, `+1 ${d.name}!`, '#ffd166');
+              setStatus(`🎉 恭喜抓中【${d.name}】！已抓中数量 +1`, '#5ef2b6');
+            }
+
+            // 完全落入底部取物槽后移除
+            if (d.y > H + d.r + 30) {
+              state.dolls.splice(i, 1);
+            }
+            continue;
+          }
+
+          // PIT 模式：重力 + 阻尼积分
+          d.vy += GRAVITY * dt;
+          d.vx *= Math.pow(0.28, dt);
+          d.angularVel *= Math.pow(0.18, dt);
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          d.angle += d.angularVel * dt;
+          // 轻微自然回正倾角，让玩偶表情清晰可爱
+          d.angle *= Math.pow(0.75, dt);
+
+          pitDolls.push(d);
+        }
+
+        // 多轮位置松弛与边界约束（确保堆叠稳定，零重叠、零穿墙）
+        const iterations = 6;
+        for (let iter = 0; iter < iterations; iter++) {
+          // 1) 玩偶两两碰撞分离
+          for (let i = 0; i < pitDolls.length; i++) {
+            const a = pitDolls[i];
+            for (let j = i + 1; j < pitDolls.length; j++) {
+              const b = pitDolls[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const minDist = a.r + b.r - 1; // 微小软体贴合
+              const distSq = dx * dx + dy * dy;
+
+              if (distSq < minDist * minDist) {
+                const dist = Math.sqrt(distSq) || 0.001;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = (minDist - dist) * 0.52;
+
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+
+                if (iter === 0) {
+                  const rvx = b.vx - a.vx;
+                  const rvy = b.vy - a.vy;
+                  const velAlongNormal = rvx * nx + rvy * ny;
+                  if (velAlongNormal < 0) {
+                    const impulse = -velAlongNormal * 0.58;
+                    a.vx -= impulse * nx;
+                    a.vy -= impulse * ny;
+                    b.vx += impulse * nx;
+                    b.vy += impulse * ny;
+                    a.angularVel -= nx * 0.15;
+                    b.angularVel += nx * 0.15;
+                  }
+                }
+              }
+            }
+          }
+
+          // 2) 严格约束在玩偶区玻璃墙、隔板与底板之内
+          for (const d of pitDolls) {
+            if (d.x - d.r < PIT_LEFT) {
+              d.x = PIT_LEFT + d.r;
+              if (d.vx < 0) d.vx *= -0.25;
+            }
+            if (d.x + d.r > PIT_RIGHT) {
+              d.x = PIT_RIGHT - d.r;
+              if (d.vx > 0) d.vx *= -0.25;
+            }
+            if (d.y + d.r > FLOOR_Y) {
+              d.y = FLOOR_Y - d.r;
+              if (d.vy > 0) d.vy *= -0.18;
+              d.vx *= 0.88;
+            }
+            if (d.y - d.r < RAIL_Y + 30) {
+              d.y = RAIL_Y + 30 + d.r;
+              if (d.vy < 0) d.vy = 0;
+            }
+          }
+        }
+      }
+
+      function updateEffects(dt) {
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+        }
+
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.life -= dt;
+          ft.y -= 36 * dt;
+          if (ft.life <= 0) {
+            state.floatingTexts.splice(i, 1);
+          }
+        }
+      }
+
+      /* =====================================================================
+       * 10. 分层绘制（透明机箱纵深 -> 导轨天车 -> 后爪 -> 玩偶 -> 前双爪 -> 出货口玻璃）
+       * ===================================================================== */
+      function drawCabinetInterior() {
+        // 透明机箱后壁背景（柔和天蓝渐变 + 透视线条营造通透玻璃盒感）
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#eef8ff');
+        bgGrad.addColorStop(0.55, '#e2f1fd');
+        bgGrad.addColorStop(1, '#d7e8fb');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 顶部柔和机箱灯带光晕
+        const ledGlow = ctx.createLinearGradient(0, 0, 0, 95);
+        ledGlow.addColorStop(0, 'rgba(255, 250, 215, 0.85)');
+        ledGlow.addColorStop(1, 'rgba(255, 250, 215, 0)');
+        ctx.fillStyle = ledGlow;
+        ctx.fillRect(WALL_LEFT, 0, WALL_RIGHT - WALL_LEFT, 95);
+
+        // 透视后壁玻璃框
+        const backInsetX = 56;
+        const backTopY = 58;
+        const backFloorY = 382;
+        ctx.strokeStyle = 'rgba(130, 175, 215, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(backInsetX, backTopY, W - backInsetX * 2, backFloorY - backTopY);
+
+        // 四个角的透视深度线
+        ctx.beginPath();
+        ctx.moveTo(WALL_LEFT, 0); ctx.lineTo(backInsetX, backTopY);
+        ctx.moveTo(WALL_RIGHT, 0); ctx.lineTo(W - backInsetX, backTopY);
+        ctx.moveTo(WALL_LEFT, FLOOR_Y); ctx.lineTo(backInsetX, backFloorY);
+        ctx.moveTo(WALL_RIGHT, FLOOR_Y); ctx.lineTo(W - backInsetX, backFloorY);
+        ctx.stroke();
+
+        // 淡雅背景装饰波点
+        ctx.fillStyle = 'rgba(255, 145, 180, 0.13)';
+        for (let bx = 95; bx <= 545; bx += 64) {
+          for (let by = 92; by <= 330; by += 58) {
+            ctx.beginPath();
+            ctx.arc(bx + ((by / 58) % 2 ? 22 : 0), by, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 左右内侧立柱（透明机箱金属边框）
+        const pillarGradL = ctx.createLinearGradient(0, 0, WALL_LEFT, 0);
+        pillarGradL.addColorStop(0, '#c8d6e8');
+        pillarGradL.addColorStop(1, '#f4f9ff');
+        ctx.fillStyle = pillarGradL;
+        ctx.fillRect(0, 0, WALL_LEFT, H);
+
+        const pillarGradR = ctx.createLinearGradient(WALL_RIGHT, 0, W, 0);
+        pillarGradR.addColorStop(0, '#f4f9ff');
+        pillarGradR.addColorStop(1, '#c8d6e8');
+        ctx.fillStyle = pillarGradR;
+        ctx.fillRect(WALL_RIGHT, 0, W - WALL_RIGHT, H);
+
+        // 玩偶区底板（浅奶油色平台）
+        const floorGrad = ctx.createLinearGradient(0, backFloorY, 0, H);
+        floorGrad.addColorStop(0, '#fff2f6');
+        floorGrad.addColorStop(0.65, '#ffe0eb');
+        floorGrad.addColorStop(1, '#f3c3d4');
+        ctx.fillStyle = floorGrad;
+        ctx.beginPath();
+        ctx.moveTo(DIVIDER_RIGHT, FLOOR_Y);
+        ctx.lineTo(WALL_RIGHT, FLOOR_Y);
+        ctx.lineTo(WALL_RIGHT, H);
+        ctx.lineTo(DIVIDER_RIGHT, H);
+        ctx.closePath();
+        ctx.fill();
+
+        // 底板台面高光边
+        ctx.strokeStyle = '#f5a9c2';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(DIVIDER_RIGHT, FLOOR_Y);
+        ctx.lineTo(WALL_RIGHT, FLOOR_Y);
+        ctx.stroke();
+
+        // 左下角出货口内部暗井背景
+        const chuteGrad = ctx.createLinearGradient(0, DIVIDER_TOP_Y + 40, 0, H);
+        chuteGrad.addColorStop(0, '#363b5e');
+        chuteGrad.addColorStop(0.55, '#21243d');
+        chuteGrad.addColorStop(1, '#121426');
+        ctx.fillStyle = chuteGrad;
+        ctx.fillRect(WALL_LEFT, FLOOR_Y - 46, DIVIDER_X - WALL_LEFT, H - (FLOOR_Y - 46));
+
+        // 出货口内部斜坡引导线
+        ctx.strokeStyle = 'rgba(130, 190, 255, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(WALL_LEFT + 6, FLOOR_Y - 40, DIVIDER_X - WALL_LEFT - 12, 46);
+      }
+
+      function drawTopRailAndTrolley() {
+        const c = state.claw;
+
+        // 顶部双层金属导轨
+        const railGrad = ctx.createLinearGradient(0, RAIL_Y - 8, 0, RAIL_Y + 8);
+        railGrad.addColorStop(0, '#eef3f9');
+        railGrad.addColorStop(0.45, '#b6c3d4');
+        railGrad.addColorStop(1, '#7c8ca3');
+        ctx.fillStyle = railGrad;
+        ctx.fillRect(WALL_LEFT, RAIL_Y - 7, WALL_RIGHT - WALL_LEFT, 14);
+
+        // 导轨凹槽高光
+        ctx.fillStyle = '#536278';
+        ctx.fillRect(WALL_LEFT, RAIL_Y - 1.5, WALL_RIGHT - WALL_LEFT, 3);
+
+        // 左右限位防撞胶块
+        ctx.fillStyle = '#ff6b8b';
+        ctx.fillRect(WALL_LEFT, RAIL_Y - 10, 10, 20);
+        ctx.fillRect(WALL_RIGHT - 10, RAIL_Y - 10, 10, 20);
+
+        // 顶部天车滑块机身
+        ctx.save();
+        ctx.translate(c.x, RAIL_Y);
+
+        // 天车滚轮
+        [-18, 18].forEach((wx) => {
+          ctx.fillStyle = '#3b4259';
+          ctx.beginPath();
+          ctx.arc(wx, -9, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#dce5f2';
+          ctx.beginPath();
+          ctx.arc(wx, -9, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 天车外壳
+        const bodyGrad = ctx.createLinearGradient(-28, -8, -28, 22);
+        bodyGrad.addColorStop(0, '#ff85a1');
+        bodyGrad.addColorStop(1, '#e64d74');
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = '#5a2335';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-28, -9, 56, 26, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // 底部出绳滑轮口
+        ctx.fillStyle = '#6c7a91';
+        ctx.beginPath();
+        ctx.roundRect(-10, 15, 20, 8, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // 天车指示小灯
+        ctx.fillStyle = c.phase === 'IDLE' ? '#5ef2b6' : '#ffd166';
+        ctx.beginPath();
+        ctx.arc(0, 4, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // 伸缩绳索（金属钢丝质感）
+        const hubY = getClawHubY();
+        ctx.save();
+        ctx.strokeStyle = '#5d6a7e';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(c.x, TROLLEY_BOTTOM_Y);
+        ctx.lineTo(c.x, hubY - 4);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#dce6f4';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(c.x, TROLLEY_BOTTOM_Y);
+        ctx.lineTo(c.x, hubY - 4);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 绘制三爪机械抓手：layer = 'back'（后侧中间第3爪）或 'front'（抓手核心+左右两爪）
+      function drawClawLayer(layer) {
+        const c = state.claw;
+        const hubY = getClawHubY();
+        const open = c.openFactor;
+
+        ctx.save();
+        ctx.translate(c.x, hubY);
+        ctx.rotate(c.swayAngle * 0.5);
+
+        if (layer === 'back') {
+          // 后方第三爪（透视深色钢爪，环抱在玩偶背后）
+          const spreadY = 34 + (1 - open) * 8;
+          ctx.strokeStyle = '#5b677c';
+          ctx.lineWidth = 5.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 6);
+          ctx.lineTo(0, spreadY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#8b99b0';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(0, 8);
+          ctx.lineTo(0, spreadY - 2);
+          ctx.stroke();
+
+          // 后爪末端防滑胶头
+          ctx.fillStyle = '#c84b68';
+          ctx.beginPath();
+          ctx.arc(0, spreadY + 2, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // 左右两条可动机械臂（上臂 + 铰链关节 + 弯曲下爪 + 橡胶爪垫）
+          const elbowX = 15 + open * 21; // 17 ~ 36
+          const elbowY = 23 + (1 - open) * 5;
+          const tipX = 7 + open * 22;    // 9 ~ 29
+          const tipY = 48 - open * 4;    // 44 ~ 48
+
+          [-1, 1].forEach((side) => {
+            const ex = side * elbowX;
+            const tx = side * tipX;
+
+            // 外轮廓深色描边
+            ctx.strokeStyle = '#3f495c';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(side * 8, 5);
+            ctx.lineTo(ex, elbowY);
+            ctx.quadraticCurveTo(ex + side * 3, elbowY + 14, tx, tipY);
+            ctx.stroke();
+
+            // 银色金属内填充
+            ctx.strokeStyle = '#d7e2f0';
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.moveTo(side * 8, 5);
+            ctx.lineTo(ex, elbowY);
+            ctx.quadraticCurveTo(ex + side * 3, elbowY + 14, tx, tipY);
+            ctx.stroke();
+
+            // 肘部铰链铆钉
+            ctx.fillStyle = '#74839c';
+            ctx.strokeStyle = '#3f495c';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(ex, elbowY, 4.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 爪尖粉色硅胶防滑垫
+            ctx.fillStyle = '#ff6b8b';
+            ctx.strokeStyle = '#5a2335';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(tx, tipY, 4.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          // 抓手中心液压轮毂
+          const hubGrad = ctx.createLinearGradient(-15, -8, 15, 14);
+          hubGrad.addColorStop(0, '#f4f8fc');
+          hubGrad.addColorStop(0.5, '#b6c4d8');
+          hubGrad.addColorStop(1, '#79889e');
+          ctx.fillStyle = hubGrad;
+          ctx.strokeStyle = '#3f495c';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(-15, -7, 30, 18, 7);
+          ctx.fill();
+          ctx.stroke();
+
+          // 顶部连接环
+          ctx.fillStyle = '#ff6b8b';
+          ctx.beginPath();
+          ctx.roundRect(-7, -13, 14, 8, 3);
+          ctx.fill();
+          ctx.stroke();
+
+          // 轮毂状态灯
+          const ledColor =
+            c.phase === 'IDLE' ? '#5ef2b6' :
+            c.grabbedDoll ? '#ff6b8b' : '#ffd166';
+          ctx.fillStyle = ledColor;
+          ctx.beginPath();
+          ctx.arc(0, 2, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawChuteForeground() {
+        // 透明亚克力隔板（将左下角出货口与玩偶区清晰隔开）
+        const divGrad = ctx.createLinearGradient(DIVIDER_X, 0, DIVIDER_RIGHT, 0);
+        divGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+        divGrad.addColorStop(0.5, 'rgba(182, 224, 255, 0.55)');
+        divGrad.addColorStop(1, 'rgba(255, 255, 255, 0.78)');
+        ctx.fillStyle = divGrad;
+        ctx.fillRect(DIVIDER_X, DIVIDER_TOP_Y, DIVIDER_W, H - DIVIDER_TOP_Y);
+
+        ctx.strokeStyle = 'rgba(105, 168, 220, 0.9)';
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(DIVIDER_X, DIVIDER_TOP_Y, DIVIDER_W, H - DIVIDER_TOP_Y);
+
+        // 隔板顶部防撞圆角封条
+        ctx.fillStyle = '#ff85a1';
+        ctx.beginPath();
+        ctx.roundRect(DIVIDER_X - 2, DIVIDER_TOP_Y - 4, DIVIDER_W + 4, 8, 4);
+        ctx.fill();
+
+        // 出货口前方透明挡板与标签（让落下的玩偶自然钻进出货槽后面）
+        const frontLipY = FLOOR_Y - 14;
+        const lipGrad = ctx.createLinearGradient(0, frontLipY, 0, H);
+        lipGrad.addColorStop(0, 'rgba(255, 110, 145, 0.92)');
+        lipGrad.addColorStop(1, 'rgba(205, 58, 95, 0.98)');
+        ctx.fillStyle = lipGrad;
+        ctx.fillRect(WALL_LEFT, frontLipY, DIVIDER_X - WALL_LEFT, H - frontLipY);
+
+        ctx.strokeStyle = '#ffd1dc';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(WALL_LEFT, frontLipY);
+        ctx.lineTo(DIVIDER_X, frontLipY);
+        ctx.stroke();
+
+        // 出货口标识牌（透明玻璃上的贴纸质感）
+        ctx.save();
+        ctx.fillStyle = 'rgba(32, 36, 62, 0.78)';
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(WALL_LEFT + 14, DIVIDER_TOP_Y + 26, DIVIDER_X - WALL_LEFT - 28, 52, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd166';
+        ctx.font = '700 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('出货口', CHUTE_CENTER_X, DIVIDER_TOP_Y + 48);
+
+        ctx.fillStyle = '#5ef2b6';
+        ctx.font = '700 15px sans-serif';
+        ctx.fillText('▼ OUT ▼', CHUTE_CENTER_X, DIVIDER_TOP_Y + 69);
+        ctx.restore();
+      }
+
+      function drawEffects() {
+        // 彩带粒子
+        for (const p of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          ctx.restore();
+        }
+
+        // 浮动得分文字
+        for (const ft of state.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
+          ctx.font = '800 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#241b35';
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. 透明机箱内部背景与墙面
+        drawCabinetInterior();
+
+        // 2. 顶部导轨、天车与伸缩绳索
+        drawTopRailAndTrolley();
+
+        // 3. 抓手后方第 3 爪
+        drawClawLayer('back');
+
+        // 4. 绘制玩偶：先画堆放区与正在落入出货口的玩偶，再画被抓起的玩偶
+        for (const d of state.dolls) {
+          if (d.mode !== 'GRABBED') {
+            drawPlushie(ctx, d);
+          }
+        }
+        if (state.claw.grabbedDoll) {
+          drawPlushie(ctx, state.claw.grabbedDoll);
+        }
+
+        // 5. 抓手中心轮毂与前侧左右双爪（形成立体环抱层次）
+        drawClawLayer('front');
+
+        // 6. 左下角出货口透明隔板与前挡板
+        drawChuteForeground();
+
+        // 7. 彩带与 +1 提示特效
+        drawEffects();
+      }
+
+      /* =====================================================================
+       * 11. 按钮与键盘交互绑定（支持长按连续移动与防失焦卡键）
+       * ===================================================================== */
+      function bindHoldButton(btn, directionKey) {
+        const press = (e) => {
+          e.preventDefault();
+          SoundFX.ensure();
+          state.input[directionKey] = true;
+          btn.classList.add('pressed');
+        };
+        const release = () => {
+          state.input[directionKey] = false;
+          btn.classList.remove('pressed');
+        };
+
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+      }
+
+      bindHoldButton(btnLeft, 'left');
+      bindHoldButton(btnRight, 'right');
+
+      btnGrab.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        btnGrab.classList.add('pressed');
+        triggerGrab();
+      });
+      const releaseGrabBtn = () => btnGrab.classList.remove('pressed');
+      btnGrab.addEventListener('pointerup', releaseGrabBtn);
+      btnGrab.addEventListener('pointerleave', releaseGrabBtn);
+      btnGrab.addEventListener('pointercancel', releaseGrabBtn);
+
+      btnRefill.addEventListener('click', () => {
+        spawnPlushies(true);
+      });
+
+      // 键盘方向键与空格控制
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+          e.preventDefault();
+          state.input.left = true;
+          btnLeft.classList.add('pressed');
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+          e.preventDefault();
+          state.input.right = true;
+          btnRight.classList.add('pressed');
+        } else if (e.code === 'Space' || e.code === 'ArrowDown') {
+          e.preventDefault();
+          if (!e.repeat) {
+            btnGrab.classList.add('pressed');
+            triggerGrab();
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+          state.input.left = false;
+          btnLeft.classList.remove('pressed');
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+          state.input.right = false;
+          btnRight.classList.remove('pressed');
+        } else if (e.code === 'Space' || e.code === 'ArrowDown') {
+          btnGrab.classList.remove('pressed');
+        }
+      });
+
+      // 窗口失焦时重置按键，避免移动卡住
+      window.addEventListener('blur', () => {
+        state.input.left = false;
+        state.input.right = false;
+        btnLeft.classList.remove('pressed');
+        btnRight.classList.remove('pressed');
+        btnGrab.classList.remove('pressed');
+      });
+
+      /* =====================================================================
+       * 12. 启动主循环
+       * ===================================================================== */
+      spawnPlushies(false);
+      updateScoreUI();
+
+      let lastTime = performance.now();
+      function loop(now) {
+        // 限制最大步长防止切屏后物理穿透或卡死
+        const dt = Math.min((now - lastTime) / 1000, 0.04);
+        lastTime = now;
+
+        updateClaw(dt);
+        updateDolls(dt);
+        updateEffects(dt);
+        render();
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
