@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Javier Ho 主頁</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f4f5f2;
+        --surface: #ffffff;
+        --surface-2: #e9ebe6;
+        --ink: #1c2420;
+        --ink-soft: #5a6660;
+        --line: #d5d9d2;
+        --accent: #2e7d4f;
+        --accent-ink: #ffffff;
+        --accent-soft: #e2f0e7;
+        --danger: #b3372e;
+        --shadow: 0 10px 30px rgba(28, 36, 32, 0.10);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10140f;
+          --surface: #1a201a;
+          --surface-2: #242b24;
+          --ink: #eef2ec;
+          --ink-soft: #a3b0a4;
+          --line: #333c33;
+          --accent: #57b877;
+          --accent-ink: #0d1a10;
+          --accent-soft: #22392a;
+          --danger: #e07a6e;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang HK", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 28px 18px 56px; }
+
+      /* ---------- 頁首 ---------- */
+      header { padding: 18px 0 6px; }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.1rem, 7vw, 3.2rem);
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        line-height: 1.15;
+      }
+      .tagline { margin: 8px 0 0; color: var(--ink-soft); font-size: 1.02rem; }
+
+      /* ---------- 遊戲連結 ---------- */
+      .games { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+      @media (max-width: 520px) { .games { grid-template-columns: 1fr; } }
+      .game-card {
+        display: flex; align-items: center; gap: 14px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 18px;
+        text-decoration: none; color: var(--ink);
+        box-shadow: var(--shadow);
+        min-height: 76px;
+      }
+      .game-card:active { transform: scale(0.99); }
+      .game-emoji {
+        flex: 0 0 auto; width: 48px; height: 48px; border-radius: 12px;
+        background: var(--accent-soft); display: grid; place-items: center;
+      }
+      .game-emoji svg { width: 28px; height: 28px; }
+      .game-name { font-size: 1.15rem; font-weight: 700; }
+      .game-sub { color: var(--ink-soft); font-size: 0.88rem; }
+      .game-arrow { margin-left: auto; color: var(--ink-soft); font-size: 1.3rem; }
+
+      .contact-row { margin-top: 14px; }
+      .contact-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        border: 1px solid var(--line); background: var(--surface);
+        color: var(--ink); border-radius: 999px; padding: 10px 18px;
+        font-size: 0.98rem; text-decoration: none; min-height: 44px;
+      }
+      .contact-btn svg { width: 18px; height: 18px; }
+
+      /* ---------- 相簿區 ---------- */
+      section.album { margin-top: 42px; }
+      .album-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      h2 { margin: 0; font-size: 1.5rem; font-weight: 800; }
+      .album-count { color: var(--ink-soft); font-size: 0.92rem; }
+
+      .dropzone {
+        margin-top: 16px;
+        border: 2px dashed var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 30px 20px;
+        text-align: center;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .dropzone.dragging { border-color: var(--accent); background: var(--accent-soft); }
+      .dropzone p { margin: 10px 0 0; color: var(--ink-soft); font-size: 0.94rem; }
+      .add-btn {
+        display: inline-flex; align-items: center; gap: 10px;
+        background: var(--accent); color: var(--accent-ink);
+        border: none; border-radius: 999px;
+        font-size: 1.08rem; font-weight: 700;
+        padding: 14px 28px; min-height: 52px; cursor: pointer;
+        font-family: inherit;
+      }
+      .add-btn svg { width: 22px; height: 22px; }
+      .add-btn:active { transform: scale(0.98); }
+      .scope-note { margin-top: 12px; font-size: 0.85rem; color: var(--ink-soft); }
+
+      .toolbar {
+        display: none; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap;
+      }
+      .toolbar.show { display: flex; }
+      .toolbar .spacer { flex: 1; }
+      .tool-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 8px 16px; font-size: 0.92rem; cursor: pointer;
+        min-height: 40px; font-family: inherit;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .tool-btn.danger { color: var(--danger); border-color: var(--danger); }
+      .tool-btn svg { width: 16px; height: 16px; }
+
+      .empty-note {
+        margin-top: 16px; color: var(--ink-soft); font-size: 0.95rem;
+        border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 18px; background: var(--surface);
+      }
+
+      .grid {
+        margin-top: 16px;
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      }
+      .tile {
+        position: relative; border-radius: 14px; overflow: hidden;
+        background: var(--surface-2); border: 1px solid var(--line);
+        aspect-ratio: 1 / 1;
+      }
+      .tile img, .tile video {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+      }
+      .tile button.view {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        background: none; border: none; padding: 0; cursor: pointer;
+      }
+      .tile .remove {
+        position: absolute; top: 6px; right: 6px;
+        width: 36px; height: 36px; min-height: 36px; border-radius: 50%;
+        border: none; background: rgba(10, 14, 10, 0.72); color: #fff;
+        font-size: 1rem; line-height: 1; cursor: pointer;
+        display: grid; place-items: center; z-index: 2;
+      }
+      .tile .caption {
+        position: absolute; left: 0; right: 0; bottom: 0;
+        padding: 16px 10px 7px;
+        background: linear-gradient(transparent, rgba(10, 14, 10, 0.72));
+        color: #fff; font-size: 0.76rem;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        pointer-events: none;
+      }
+      .tile .badge {
+        position: absolute; top: 6px; left: 6px; z-index: 2;
+        background: rgba(10, 14, 10, 0.72); color: #fff;
+        font-size: 0.7rem; padding: 3px 8px; border-radius: 999px;
+      }
+
+      .file-list { margin-top: 14px; display: grid; gap: 10px; }
+      .file-row {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; padding: 12px 14px;
+      }
+      .file-row svg { width: 26px; height: 26px; flex: 0 0 auto; color: var(--ink-soft); }
+      .file-meta { min-width: 0; flex: 1; }
+      .file-name { font-weight: 600; font-size: 0.96rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .file-size { color: var(--ink-soft); font-size: 0.82rem; }
+      .file-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+      .file-actions a, .file-actions button {
+        min-height: 40px; min-width: 40px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink);
+        font-size: 0.88rem; padding: 6px 12px; cursor: pointer;
+        text-decoration: none; font-family: inherit;
+      }
+      .file-actions button.remove-file { color: var(--danger); }
+
+      /* ---------- 燈箱 ---------- */
+      .lightbox {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(8, 10, 8, 0.94);
+        display: none; flex-direction: column;
+      }
+      .lightbox.open { display: flex; }
+      .lightbox-top {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 14px; color: #fff;
+        padding-top: max(12px, env(safe-area-inset-top, 0px));
+      }
+      .lightbox-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.95rem; }
+      .lightbox-top button, .lightbox-top a {
+        min-width: 44px; min-height: 44px; border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08);
+        color: #fff; font-size: 1.05rem; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        text-decoration: none; font-family: inherit;
+      }
+      .lightbox-stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 6px 12px; }
+      .lightbox-stage img, .lightbox-stage video { max-width: 100%; max-height: 100%; border-radius: 8px; }
+      .lightbox-nav { display: flex; justify-content: center; gap: 14px; padding: 12px 12px max(16px, env(safe-area-inset-bottom, 0px)); }
+      .lightbox-nav button {
+        min-width: 52px; min-height: 44px; border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.08);
+        color: #fff; font-size: 1rem; cursor: pointer; font-family: inherit; padding: 8px 18px;
+      }
+      .lightbox-nav button:disabled { opacity: 0.35; cursor: default; }
+      .lightbox-count { color: rgba(255,255,255,0.75); align-self: center; font-size: 0.9rem; min-width: 52px; text-align: center; }
+
+      footer { margin-top: 48px; color: var(--ink-soft); font-size: 0.85rem; text-align: center; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Javier Ho</h1>
+        <p class="tagline">我嘅主頁 — 下面有我啲遊戲，同埋可以即場加相、加片、加檔案嘅相簿。</p>
+      </header>
+
+      <nav class="games" aria-label="遊戲">
+        <a class="game-card" href="http://javier.loc.cc/nai-wa-shi-jie.html">
+          <span class="game-emoji" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5v7a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 15.5v-7a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8.5Z"/><path d="M3.3 8.3 12 13l8.7-4.7"/><path d="M12 22V13"/></svg>
+          </span>
+          <span>
+            <span class="game-name">奶蛙世界</span><br />
+            <span class="game-sub">3D 世界，入去周圍行、收集牛奶樽</span>
+          </span>
+          <span class="game-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game-card" href="http://javier.loc.cc/claw-machine.html">
+          <span class="game-emoji" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M12 7l-4 6"/><path d="M12 7l4 6"/><path d="M8 13c-1.2 1.8-1 3.4.5 4.5"/><path d="M16 13c1.2 1.8 1 3.4-.5 4.5"/><path d="M12 13v5"/></svg>
+          </span>
+          <span>
+            <span class="game-name">夾公仔</span><br />
+            <span class="game-sub">夾公仔機，睇下你夾到幾多隻</span>
+          </span>
+          <span class="game-arrow" aria-hidden="true">›</span>
+        </a>
+      </nav>
+
+      <div class="contact-row">
+        <a class="contact-btn" href="mailto:1@javier.loc.cc">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          聯絡我：1@javier.loc.cc
+        </a>
+      </div>
+
+      <section class="album" aria-label="我的相簿與檔案">
+        <div class="album-head">
+          <h2>我的相簿</h2>
+          <span class="album-count" id="albumCount"></span>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <button type="button" class="add-btn" id="addBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            添加檔案或照片
+          </button>
+          <p>撳掣喺部機度揀相、片或者任何檔案，一次可以揀多個；<br />用電腦嘅話，亦可以直接將檔案拖入嚟呢個框。</p>
+          <p class="scope-note">檔案只會喺呢頁顯示，唔會上傳去任何地方；重新整理頁面之後就會清空，要自己留底。</p>
+        </div>
+        <input type="file" id="fileInput" class="visually-hidden" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar,.7z" />
+
+        <div class="toolbar" id="toolbar">
+          <button type="button" class="tool-btn" id="addMoreBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            再加
+          </button>
+          <span class="spacer"></span>
+          <button type="button" class="tool-btn danger" id="clearBtn">全部移除</button>
+        </div>
+
+        <p class="empty-note" id="emptyNote">仲未加任何嘢 — 撳上面個掣，揀你想放上嚟嘅相或者檔案。</p>
+
+        <div class="grid" id="grid"></div>
+        <div class="file-list" id="fileList"></div>
+      </section>
+
+      <footer>© Javier Ho · javier.loc.cc</footer>
+    </div>
+
+    <!-- 燈箱 -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="預覽">
+      <div class="lightbox-top">
+        <span class="lightbox-name" id="lbName"></span>
+        <a id="lbDownload" href="#" download>下載</a>
+        <button type="button" id="lbClose" aria-label="關閉">✕</button>
+      </div>
+      <div class="lightbox-stage" id="lbStage"></div>
+      <div class="lightbox-nav">
+        <button type="button" id="lbPrev">‹ 上一張</button>
+        <span class="lightbox-count" id="lbCount"></span>
+        <button type="button" id="lbNext">下一張 ›</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var input = document.getElementById('fileInput');
+        var addBtn = document.getElementById('addBtn');
+        var addMoreBtn = document.getElementById('addMoreBtn');
+        var clearBtn = document.getElementById('clearBtn');
+        var dropzone = document.getElementById('dropzone');
+        var grid = document.getElementById('grid');
+        var fileList = document.getElementById('fileList');
+        var emptyNote = document.getElementById('emptyNote');
+        var toolbar = document.getElementById('toolbar');
+        var albumCount = document.getElementById('albumCount');
+
+        var items = []; // {id, file, url, kind: 'image'|'video'|'audio'|'file'}
+        var nextId = 1;
+
+        function formatSize(bytes) {
+          if (bytes < 1024) return bytes + ' B';
+          if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+          if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+          return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+        }
+
+        function kindOf(file) {
+          if (file.type.indexOf('image/') === 0) return 'image';
+          if (file.type.indexOf('video/') === 0) return 'video';
+          if (file.type.indexOf('audio/') === 0) return 'audio';
+          return 'file';
+        }
+
+        function pickFiles() { input.click(); }
+        addBtn.addEventListener('click', pickFiles);
+        addMoreBtn.addEventListener('click', pickFiles);
+
+        input.addEventListener('change', function () {
+          addFiles(input.files);
+          input.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach(function (ev) {
+          dropzone.addEventListener(ev, function (e) {
+            e.preventDefault();
+            dropzone.classList.add('dragging');
+          });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+          dropzone.addEventListener(ev, function (e) {
+            e.preventDefault();
+            dropzone.classList.remove('dragging');
+          });
+        });
+        dropzone.addEventListener('drop', function (e) {
+          if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+        });
+
+        function addFiles(fileListObj) {
+          for (var i = 0; i < fileListObj.length; i++) {
+            var f = fileListObj[i];
+            items.push({ id: nextId++, file: f, url: URL.createObjectURL(f), kind: kindOf(f) });
+          }
+          render();
+        }
+
+        function removeItem(id) {
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].id === id) {
+              URL.revokeObjectURL(items[i].url);
+              items.splice(i, 1);
+              break;
+            }
+          }
+          render();
+        }
+
+        clearBtn.addEventListener('click', function () {
+          items.forEach(function (it) { URL.revokeObjectURL(it.url); });
+          items = [];
+          closeLightbox();
+          render();
+        });
+
+        function mediaItems() {
+          return items.filter(function (it) { return it.kind === 'image' || it.kind === 'video'; });
+        }
+
+        function render() {
+          grid.innerHTML = '';
+          fileList.innerHTML = '';
+
+          var total = 0;
+          items.forEach(function (it) { total += it.file.size; });
+
+          if (items.length === 0) {
+            emptyNote.style.display = '';
+            toolbar.classList.remove('show');
+            albumCount.textContent = '';
+          } else {
+            emptyNote.style.display = 'none';
+            toolbar.classList.add('show');
+            albumCount.textContent = '共 ' + items.length + ' 個檔案 · ' + formatSize(total);
+          }
+
+          items.forEach(function (it) {
+            if (it.kind === 'image' || it.kind === 'video') {
+              var tile = document.createElement('div');
+              tile.className = 'tile';
+
+              var media;
+              if (it.kind === 'image') {
+                media = document.createElement('img');
+                media.src = it.url;
+                media.alt = it.file.name;
+                media.loading = 'lazy';
+              } else {
+                media = document.createElement('video');
+                media.src = it.url;
+                media.muted = true;
+                media.playsInline = true;
+                media.preload = 'metadata';
+              }
+              tile.appendChild(media);
+
+              if (it.kind === 'video') {
+                var badge = document.createElement('span');
+                badge.className = 'badge';
+                badge.textContent = '影片';
+                tile.appendChild(badge);
+              }
+
+              var view = document.createElement('button');
+              view.type = 'button';
+              view.className = 'view';
+              view.setAttribute('aria-label', '放大睇 ' + it.file.name);
+              view.addEventListener('click', function () { openLightbox(it.id); });
+              tile.appendChild(view);
+
+              var cap = document.createElement('span');
+              cap.className = 'caption';
+              cap.textContent = it.file.name;
+              tile.appendChild(cap);
+
+              var rm = document.createElement('button');
+              rm.type = 'button';
+              rm.className = 'remove';
+              rm.textContent = '✕';
+              rm.setAttribute('aria-label', '移除 ' + it.file.name);
+              rm.addEventListener('click', function () { removeItem(it.id); });
+              tile.appendChild(rm);
+
+              grid.appendChild(tile);
+            } else {
+              var row = document.createElement('div');
+              row.className = 'file-row';
+              row.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+
+              var meta = document.createElement('div');
+              meta.className = 'file-meta';
+              var nm = document.createElement('div');
+              nm.className = 'file-name';
+              nm.textContent = it.file.name;
+              var sz = document.createElement('div');
+              sz.className = 'file-size';
+              sz.textContent = (it.kind === 'audio' ? '音訊 · ' : '') + formatSize(it.file.size);
+              meta.appendChild(nm);
+              meta.appendChild(sz);
+              row.appendChild(meta);
+
+              var actions = document.createElement('div');
+              actions.className = 'file-actions';
+
+              if (it.kind === 'audio') {
+                var audio = document.createElement('audio');
+                audio.src = it.url;
+                audio.controls = true;
+                audio.style.maxWidth = '170px';
+                actions.appendChild(audio);
+              }
+
+              var dl = document.createElement('a');
+              dl.href = it.url;
+              dl.download = it.file.name;
+              dl.textContent = '下載';
+              actions.appendChild(dl);
+
+              var rmf = document.createElement('button');
+              rmf.type = 'button';
+              rmf.className = 'remove-file';
+              rmf.textContent = '移除';
+              rmf.addEventListener('click', function () { removeItem(it.id); });
+              actions.appendChild(rmf);
+
+              row.appendChild(actions);
+              fileList.appendChild(row);
+            }
+          });
+        }
+
+        /* ---------- 燈箱 ---------- */
+        var lightbox = document.getElementById('lightbox');
+        var lbStage = document.getElementById('lbStage');
+        var lbName = document.getElementById('lbName');
+        var lbCount = document.getElementById('lbCount');
+        var lbDownload = document.getElementById('lbDownload');
+        var lbPrev = document.getElementById('lbPrev');
+        var lbNext = document.getElementById('lbNext');
+        var currentId = null;
+
+        function openLightbox(id) {
+          currentId = id;
+          lightbox.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          showCurrent();
+        }
+        function closeLightbox() {
+          lightbox.classList.remove('open');
+          lbStage.innerHTML = '';
+          document.body.style.overflow = '';
+          currentId = null;
+        }
+        function showCurrent() {
+          var list = mediaItems();
+          var idx = -1;
+          for (var i = 0; i < list.length; i++) if (list[i].id === currentId) idx = i;
+          if (idx < 0) { closeLightbox(); return; }
+          var it = list[idx];
+          lbStage.innerHTML = '';
+          var el;
+          if (it.kind === 'image') {
+            el = document.createElement('img');
+            el.src = it.url;
+            el.alt = it.file.name;
+          } else {
+            el = document.createElement('video');
+            el.src = it.url;
+            el.controls = true;
+            el.playsInline = true;
+          }
+          lbStage.appendChild(el);
+          lbName.textContent = it.file.name + '（' + formatSize(it.file.size) + '）';
+          lbCount.textContent = (idx + 1) + ' / ' + list.length;
+          lbDownload.href = it.url;
+          lbDownload.setAttribute('download', it.file.name);
+          lbPrev.disabled = idx <= 0;
+          lbNext.disabled = idx >= list.length - 1;
+          lbPrev.onclick = function () { if (idx > 0) { currentId = list[idx - 1].id; showCurrent(); } };
+          lbNext.onclick = function () { if (idx < list.length - 1) { currentId = list[idx + 1].id; showCurrent(); } };
+        }
+        document.getElementById('lbClose').addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+        document.addEventListener('keydown', function (e) {
+          if (!lightbox.classList.contains('open')) return;
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft' && !lbPrev.disabled) lbPrev.click();
+          if (e.key === 'ArrowRight' && !lbNext.disabled) lbNext.click();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
